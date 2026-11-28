@@ -1,4 +1,4 @@
-const cacheName = "contextsense-anki-shell-v9-nutstore";
+const cacheName = "contextsense-anki-shell-v10-nutstore";
 const shell = ["/", "/index.html", "/styles.css", "/app.js", "/bundled-backup.js", "/sync-core.js", "/drive-sync.js"];
 
 self.addEventListener("install", (event) => {

@@ -32,7 +32,6 @@
   let pendingEasyDeckId = null;
   let pendingEasyMode = null;
   let easyFromDashboard = false;
-  let pendingDecision = null;
   let studyScroll = null;
   let toastTimer = null;
   let transitionTimer = null;
@@ -1058,14 +1057,8 @@
 
   function handleStudyDecision(key) {
     if (studyModalIsOpen() || !currentCard() || session.transitioning) return;
-    if (pendingDecision === key) {
-      pendingDecision = null;
-      performStudyControl(key);
-      return;
-    }
-    pendingDecision = key;
-    setMask(true);
-    configureDecisionControls();
+    if (isStudyAnswerVisible()) performStudyControl(key);
+    else setMask(true);
   }
 
   function deleteDeck(deckId) {
@@ -2362,11 +2355,16 @@
     return Boolean(session && session.mode === "easyReview" && session.fastMode);
   }
 
+  function isStudyAnswerVisible() {
+    return Boolean(session && (isReviewWordCard() ? session.queue[0].detailsRevealed : session.revealed));
+  }
+
   function configureDecisionControls() {
     const english = state.language === "en";
-    $("forgot-button").querySelectorAll("span")[1].textContent = pendingDecision === "ArrowLeft"
+    const visible = isStudyAnswerVisible();
+    $("forgot-button").querySelectorAll("span")[1].textContent = visible
       ? (english ? "Confirm remembered" : "确认记住") : tr("remember");
-    $("remember-button").querySelectorAll("span")[1].textContent = pendingDecision === "ArrowRight"
+    $("remember-button").querySelectorAll("span")[1].textContent = visible
       ? (english ? "Confirm forgotten" : "确认遗忘") : tr("forgot");
     $("undo-button").querySelectorAll("span")[1].textContent = english ? "Undo" : "撤销";
   }
@@ -2413,7 +2411,6 @@
   }
 
   function renderCard() {
-    pendingDecision = null;
     if (session && session.mode === "easyReview" && !session.roundFinished && easyRoundReady()) {
       finishEasyRound();
       return;
@@ -3250,16 +3247,10 @@
     const canUndo = session && (!$("study-view").hidden || !$("complete-view").hidden);
     if (key === "Tab") {
       if (!canUndo) return false;
-      pendingDecision = null;
-      configureDecisionControls();
       undoLastMark();
       return true;
     }
     if ($("study-view").hidden) return false;
-    if (key === "ArrowDown" || key === "ArrowUp") {
-      pendingDecision = null;
-      configureDecisionControls();
-    }
     const actions = {
       ArrowUp: () => setMask(true),
       ArrowDown: () => setMask(false),
