@@ -11,7 +11,7 @@
 
 - 项目内置**雅思词汇**相关的语境故事卡片（持续更新中），并支持按模板上传**任意语言**的卡片文件。
 
-- 网页和安卓版均支持中文/英文，可通过界面左上角的“语言设置”切换。
+- 网页和安卓版均支持中文/英文，可通过首页「更多」中的「语言设置」切换。
 
 ## 2. 安装与使用
 
@@ -21,22 +21,20 @@
 
 ### 2.1 网页版
 
-下载 [最新版 ContextSenseAnki-Web.zip](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/latest/download/ContextSenseAnki-Web.zip)，解压后打开其中的 `ContextSenseAnki.html` 即可使用。
+下载 [ContextSenseAnki-Web.zip](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/download/contextsense-anki-v1.39/ContextSenseAnki-Web.zip) 后解压。Windows 上安装 Node.js 24，再双击 `启动网盘同步.cmd` 打开网页。继续使用同一浏览器和页面地址即可读取原有进度。
 
-旧版本保存在[历史发布](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases)中。更新时请在原文件夹替换网页文件，并继续使用相同浏览器及原来的 HTML 入口文件名，以保留原有浏览器数据位置。
-
-本次网页版更新：新增易忘词速刷模式，修复网页版数据存储 bug。
-
-网页数据保存在当前浏览器中；更换浏览器或设备时，请使用应用内的“备份数据”和“恢复数据”功能迁移学习进度。
-
-网页版文件位于 [`Web/`](./Web/) 目录，内置卡片数据已包含在 `bundled-backup.js` 中。若未成功加载初始数据，可导入该文件
+旧版如果是直接打开 HTML，先在旧版导出 JSON 备份，再在新版中恢复。旧版可从[历史发布](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases)下载。
 
 ### 2.2 安卓版
 
-- Android 10：[下载 ContextSense Anki Android 10 APK](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/latest/download/ContextSenseAnki-Android10.apk)
-- Android 11：[下载 ContextSense Anki Android 11 APK](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/latest/download/ContextSenseAnki-Android11.apk)
+- [Android 10 APK](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/download/contextsense-anki-v1.39/ContextSenseAnki-Android10.apk)
+- [Android 11 APK](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/download/contextsense-anki-v1.39/ContextSenseAnki-Android11.apk)
 
-下载对应版本的 APK 后，在安卓设备上安装即可。安卓版源码与内置数据位于 [`Android/ContextSenseAnki-Android-Project/`](./Android/ContextSenseAnki-Android-Project/)。
+已安装坚果云同步版的用户可直接覆盖安装。旧的独立版请先导出 JSON 备份，再在新版应用内恢复。[Android 构建说明](./Android/ContextSenseAnki-Android-Project/)
+
+### 坚果云同步与备份
+
+在坚果云中创建 `ContextSense Anki` 文件夹。在应用首页点击「坚果云」，填写注册邮箱和第三方应用密码。网页和 APK 用同一账号交换学习进度。「备份」分别管理网页和 APK 的独立备份。
 
 ### 2.3 主要按钮简介
 
@@ -106,6 +104,7 @@ This is the next {{card /kɑːd/ 卡片}}.
 Web/
   ContextSenseAnki.html
   ContextSenseAnki-Web.zip
+  drive-sync.js
   app.js
   styles.css
   bundled-backup.js
@@ -113,6 +112,9 @@ Android/
   ContextSenseAnki-Android10.apk
   ContextSenseAnki-Android11.apk
   ContextSenseAnki-Android-Project/
+drive/
+  server.mjs
+启动网盘同步.cmd
 README_CN.md
 README_EN.md
 ```

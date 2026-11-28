@@ -4,63 +4,56 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <title>语境多感记忆卡</title>
+  <title>记忆卡片 · 坚果云同步版</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <main class="app-shell">
+<body class="anki-ui">
+  <main class="app-shell" hidden>
     <header class="topbar">
       <div class="topbar-brand-group">
         <a class="brand" href="#" id="home-link" aria-label="返回数据页">
-          <span class="brand-mark">M</span>
-          <span>语境多感记忆卡</span>
+          <span class="brand-mark">C</span>
+          <span>ContextSenseAnki</span>
         </a>
-        <button class="button button-secondary" id="language-settings-button" type="button">语言设置</button>
       </div>
       <div class="topbar-actions">
-        <button class="button button-secondary" id="export-current-button" type="button">导出当前卡片文件</button>
-        <button class="button button-primary" id="add-button" type="button">
-          <span aria-hidden="true">＋</span> 增加卡片
-        </button>
+        <button class="button button-secondary" id="sync-button" type="button" hidden>坚果云</button>
       </div>
       <input id="file-input" type="file" accept=".txt,text/plain" hidden multiple>
     </header>
 
     <section id="dashboard-view" class="view">
-      <div class="hero">
-        <p class="hero-copy">上传按规则整理的文本，卡片会自动生成并保存在当前设备。不同设备数据不连通，更换设备，请使用“备份数据”和“恢复数据”功能。</p>
-      </div>
-
       <div class="stats" aria-label="学习数据">
-        <article class="stat-card stat-total">
-          <span class="stat-label">全部卡片</span>
-          <strong id="stat-total">0</strong>
-          <span class="stat-hint">已导入</span>
-        </article>
-        <article class="stat-card stat-learning">
-          <span class="stat-label">待学习</span>
+        <article class="stat-card stat-unknown">
+          <span class="stat-label">待学</span>
           <strong id="stat-unknown">0</strong>
-          <span class="stat-hint">状态 unknown</span>
         </article>
         <article class="stat-card stat-known">
           <span class="stat-label">已掌握</span>
           <strong id="stat-known">0</strong>
-          <span class="stat-hint">学习前可设置</span>
         </article>
         <article class="stat-card stat-rate">
           <span class="stat-label">掌握率</span>
           <strong id="stat-rate">0%</strong>
-          <span class="stat-hint">持续积累</span>
         </article>
       </div>
 
+      <button type="button" id="resume-study-button" class="dashboard-resume" hidden>
+        <span><strong></strong><small></small></span>
+        <span class="resume-arrow" aria-hidden="true">→</span>
+      </button>
+
       <section class="panel decks-panel">
         <div class="panel-heading">
-          <div>
-            <p class="eyebrow">卡片库</p>
-            <h2>已导入文件</h2>
-          </div>
+          <h2>已导入文件</h2>
           <div class="panel-actions">
+            <button class="button button-primary" id="add-button" type="button">
+              <span aria-hidden="true">＋</span> 增加卡片
+            </button>
+          </div>
+          <div hidden>
+            <button class="button button-secondary" id="language-settings-button" type="button">语言设置</button>
+            <button class="button button-secondary" id="export-current-button" type="button">导出当前卡片文件</button>
             <button class="button button-secondary" id="backup-button" type="button">备份全部数据</button>
             <button class="button button-secondary" id="restore-button" type="button">恢复数据</button>
             <button class="button button-secondary" id="start-all-button" type="button">开始全部学习</button>
@@ -92,6 +85,7 @@ This is the next {{card /kɑːd/ 卡片}}.</pre>
     <section id="study-view" class="view" hidden>
       <div class="study-header">
         <button class="icon-button" id="back-button" type="button" aria-label="结束学习并返回">←</button>
+        <h2 id="study-kind-title" hidden></h2>
         <div class="study-meta">
           <span id="study-deck-name">全部卡片</span>
           <strong id="study-progress">0 / 0</strong>
@@ -113,6 +107,7 @@ This is the next {{card /kɑːd/ 卡片}}.</pre>
       </div>
 
       <div class="study-stage">
+        <span class="sentence-scroll-indicator" id="sentence-scroll-indicator" aria-hidden="true" hidden></span>
         <article class="flashcard" id="flashcard" aria-live="polite">
           <div class="card-status-row">
             <span class="status-pill" id="card-status">UNKNOWN</span>
@@ -120,33 +115,34 @@ This is the next {{card /kɑːd/ 卡片}}.</pre>
           </div>
           <div id="card-content" class="card-content"></div>
           <div id="word-details" class="word-details" hidden></div>
-          <p class="reveal-tip" id="reveal-tip">按 ↑ 显示遮挡内容</p>
+          <p class="reveal-tip" id="reveal-tip" role="status"></p>
         </article>
       </div>
 
       <div class="study-controls">
-        <button class="control control-forgot" id="forgot-button" type="button">
-          <span class="key">←</span><span>忘记</span><small>3 张后再出现</small>
+        <button class="control control-remember" id="forgot-button" type="button">
+          <span class="key" aria-hidden="true">←</span><span>记住</span>
         </button>
         <div class="mask-controls">
           <button class="control control-mask" id="reveal-button" type="button">
-            <span class="key">↑</span><span>取消遮挡</span><small>显示答案或单词详情</small>
+            <span class="key" aria-hidden="true">↑</span><span>取消遮挡</span>
           </button>
           <button class="control control-mask" id="hide-button" type="button">
-            <span class="key">↓</span><span>进行遮挡</span><small>隐藏答案或单词详情</small>
+            <span class="key" aria-hidden="true">↓</span><span>进行遮挡</span>
           </button>
         </div>
-        <button class="control control-remember" id="remember-button" type="button">
-          <span class="key">→</span><span>记住</span><small>达到设定次数即掌握</small>
+        <button class="control control-forgot" id="remember-button" type="button">
+          <span class="key" aria-hidden="true">→</span><span>忘记</span>
         </button>
         <button class="control control-undo" id="undo-button" type="button">
-          <span class="key">Tab</span><span>撤回上一次标记</span><small>恢复上一张卡片及学习记录</small>
+          <span class="key" aria-hidden="true">Tab</span><span>撤销</span>
         </button>
       </div>
     </section>
 
     <section id="complete-view" class="view complete-view" hidden>
       <div class="complete-card">
+        <button class="icon-button" id="complete-back-button" type="button" aria-label="返回词库" hidden>←</button>
         <div class="complete-mark">✓</div>
         <p class="eyebrow">本轮完成</p>
         <h1>做得好，记忆又前进了一步。</h1>
@@ -240,7 +236,9 @@ This is the next {{card /kɑːd/ 卡片}}.</pre>
   <div class="modal-backdrop" id="easy-words-modal" hidden>
     <section class="settings-dialog easy-words-dialog" role="dialog" aria-modal="true" aria-labelledby="easy-words-title">
       <div class="easy-words-header-actions">
+        <button class="button button-secondary" id="easy-words-reset-button" type="button">重置</button>
         <button class="button button-secondary" id="easy-words-fast-button" type="button">速刷模式</button>
+        <button class="button button-primary" id="easy-words-pipeline-button" type="button">筛选后强化</button>
         <button class="dialog-close" id="easy-words-close-button" type="button" aria-label="关闭">×</button>
       </div>
       <p class="eyebrow">易忘词</p>
@@ -254,6 +252,25 @@ This is the next {{card /kɑːd/ 卡片}}.</pre>
         <button class="button button-secondary" id="easy-words-cancel-button" type="button">取消</button>
         <button class="button button-primary" id="easy-words-start-button" type="button">开始组合模式</button>
       </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="easy-review-settings-modal" hidden>
+    <section class="settings-dialog combined-dialog" role="dialog" aria-modal="true" aria-labelledby="easy-review-settings-title">
+      <button class="dialog-close" id="easy-review-settings-close" type="button" aria-label="关闭">×</button>
+      <p class="eyebrow" id="easy-review-settings-eyebrow">易忘词</p>
+      <h2 id="easy-review-settings-title">速刷设置</h2>
+      <div class="combined-setting-block">
+        <div class="combined-setting-heading"><label for="easy-review-target">掌握目标 / 每词每轮最多标记次数</label><strong id="easy-review-target-value">1</strong></div>
+        <p id="easy-review-target-hint">记忆进度达到该数即掌握。</p>
+        <div class="range-row"><span>1</span><input id="easy-review-target" type="range" min="1" max="10" step="1" value="1"><span>10</span></div>
+      </div>
+      <div class="combined-setting-block">
+        <div class="combined-setting-heading"><label for="easy-review-size">每轮单词数</label><strong id="easy-review-size-value">30</strong></div>
+        <p id="easy-review-size-hint">按遗忘次数排序，未掌握的词下轮继续。</p>
+        <div class="range-row"><span>1</span><input id="easy-review-size" type="range" min="1" max="30" step="1" value="30"><span id="easy-review-size-max">30</span></div>
+      </div>
+      <div class="dialog-actions"><button class="button button-secondary" id="easy-review-settings-cancel" type="button">取消</button><button class="button button-primary" id="easy-review-settings-confirm" type="button">开始</button></div>
     </section>
   </div>
 
@@ -289,7 +306,63 @@ This is the next {{card /kɑːd/ 卡片}}.</pre>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="sync-modal" hidden>
+   <section class="settings-dialog sync-dialog" role="dialog" aria-modal="true" aria-labelledby="sync-title" tabindex="-1">
+    <h2 id="sync-title">坚果云</h2>
+    <p id="sync-source"></p>
+    <label id="sync-code-field">
+      <span id="sync-code-label">坚果云注册邮箱</span>
+      <input id="sync-code" type="email" spellcheck="false" autocapitalize="none" autocomplete="username">
+    </label>
+    <label id="sync-pin-field">
+      <span id="sync-pin-label">应用密码</span>
+      <input id="sync-pin" type="password" spellcheck="false" autocapitalize="none" autocomplete="off">
+    </label>
+    <label id="sync-policy-field">
+      <span id="sync-newer">首次连接</span>
+      <select id="sync-policy">
+        <option id="sync-merge" value="merge">合并，保留共享进度</option>
+        <option id="sync-shared" value="shared">使用共享数据</option>
+        <option id="sync-local" value="local">合并，优先本机进度</option>
+      </select>
+    </label>
+    <dl class="nutstore-summary" id="sync-summary" hidden>
+      <div><dt id="sync-pending-label"></dt><dd id="sync-pending-value"></dd></div>
+      <div><dt id="sync-updated-label"></dt><dd id="sync-updated-value"></dd></div>
+    </dl>
+    <p id="sync-status" role="status" aria-live="polite"></p>
+    <div class="sync-actions nutstore-actions">
+      <button class="button button-secondary" id="sync-create" type="button">同步上传</button>
+      <button class="button button-secondary" id="sync-join" type="button">同步下载</button>
+      <button class="button button-primary" id="sync-backup" type="button">备份</button>
+    </div>
+    <div class="nutstore-footer">
+      <button class="button button-secondary" id="sync-stop" type="button" hidden>断开坚果云</button>
+      <button class="button button-secondary" id="sync-close" type="button">关闭</button>
+    </div>
+    <section id="sync-conflicts" hidden></section>
+   </section>
+  </div>
+  <div class="modal-backdrop" id="cloud-backup-modal" hidden>
+    <section class="settings-dialog sync-dialog" role="dialog" aria-modal="true" aria-labelledby="cloud-backup-title" tabindex="-1">
+      <header class="cloud-backup-header">
+        <button class="button button-secondary" id="cloud-backup-back" type="button">
+          <span aria-hidden="true">←</span> <span id="cloud-backup-back-label">返回坚果云</span>
+        </button>
+        <h2 id="cloud-backup-title">网盘备份</h2>
+        <button class="button button-secondary" id="cloud-backup-close" type="button" aria-label="关闭">×</button>
+      </header>
+      <div class="sync-actions">
+        <button class="button button-primary" id="cloud-backup-upload" type="button">上传本机备份</button>
+        <button class="button button-secondary" id="cloud-backup-refresh" type="button">刷新列表</button>
+      </div>
+      <p id="cloud-backup-status" role="status" aria-live="polite"></p>
+      <ul class="cloud-backup-list" id="cloud-backup-list"></ul>
+    </section>
+  </div>
   <script src="bundled-backup.js"></script>
+  <script src="sync-core.js"></script>
+  <script src="drive-sync.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

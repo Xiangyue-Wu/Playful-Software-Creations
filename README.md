@@ -11,7 +11,7 @@ Whenever my needs are not met by the apps currently available, or an idea sparks
 
 Contextual vocabulary cards with spelling practice, speech, and review modes.
 
-[中文介绍与下载](./ContextSense%20Anki/README_CN.md) · [English guide and downloads](./ContextSense%20Anki/README_EN.md) · [Latest release](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/latest) · [Previous releases](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases)
+[中文介绍与下载](./ContextSense%20Anki/README_CN.md) · [English guide and downloads](./ContextSense%20Anki/README_EN.md) · [Latest Anki release](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/tag/contextsense-anki-v1.39) · [Previous releases](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases)
 
 ## RMPP ScreenBridge
 

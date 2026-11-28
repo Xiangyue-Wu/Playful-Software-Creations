@@ -11,7 +11,7 @@
 
 - The project includes contextual story cards related to **IELTS vocabulary** (continuously updated) and supports uploading card files in **any language** according to the template.
 
-- Both the web and Android versions support Chinese and English. You can switch languages through “Language settings” in the upper-left corner.
+- Both the web and Android versions support Chinese and English. You can switch languages through Language settings in the home screen menu.
 
 ## 2. Installation and use
 
@@ -21,22 +21,20 @@ The **web version** uses browser TTS (Chrome is recommended). The **Android vers
 
 ### 2.1 Web version
 
-Download the [latest ContextSenseAnki-Web.zip](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/latest/download/ContextSenseAnki-Web.zip), extract it, and open `ContextSenseAnki.html`.
+Download and extract [ContextSenseAnki-Web.zip](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/download/contextsense-anki-v1.39/ContextSenseAnki-Web.zip). On Windows, install Node.js 24 and double-click `启动网盘同步.cmd` to launch the web app. Use the same browser and page address to keep using your local learning data.
 
-Previous versions remain available in [Releases](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases). When updating, replace the web files in their original folder and continue using the same browser and HTML entry filename to retain the existing browser data location.
-
-Web update: Added quick review mode for difficult words and fixed a data persistence bug in the web version.
-
-Web data is saved in the current browser. If you change browsers or devices, use the in-app “Backup data” and “Restore data” functions to transfer your learning progress.
-
-The web files are located in the [`Web/`](./Web/) directory. Built-in card data is included in `bundled-backup.js`. If the initial data does not load successfully, you can import this file.
+If you opened an HTML file directly in the standalone version, export a JSON backup there and restore it in the new web app. Earlier versions remain available under [Releases](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases).
 
 ### 2.2 Android version
 
-- Android 10: [Download ContextSense Anki Android 10 APK](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/latest/download/ContextSenseAnki-Android10.apk)
-- Android 11: [Download ContextSense Anki Android 11 APK](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/latest/download/ContextSenseAnki-Android11.apk)
+- [Android 10 APK](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/download/contextsense-anki-v1.39/ContextSenseAnki-Android10.apk)
+- [Android 11 APK](https://github.com/Xiangyue-Wu/Playful-Software-Creations/releases/download/contextsense-anki-v1.39/ContextSenseAnki-Android11.apk)
 
-Download the APK for the corresponding Android version and install it on your device. The Android source code and built-in data are located in [`Android/ContextSenseAnki-Android-Project/`](./Android/ContextSenseAnki-Android-Project/).
+Install over an existing Nutstore-enabled build to update. To move from the old standalone app, export a JSON backup there and restore it in the new app. See the [Android source directory](./Android/ContextSenseAnki-Android-Project/) for build instructions.
+
+### Nutstore sync and backups
+
+Create a folder named `ContextSense Anki` in Nutstore. Open Nutstore in the app and enter your registered email and third-party app password. Use the same account on the web and Android to sync. The Backup view manages separate backups for the two versions.
 
 ### 2.3 Main buttons
 
@@ -104,6 +102,7 @@ Use the “Add cards” button to import the TXT file.
 Web/
   ContextSenseAnki.html
   ContextSenseAnki-Web.zip
+  drive-sync.js
   app.js
   styles.css
   bundled-backup.js
@@ -111,6 +110,9 @@ Android/
   ContextSenseAnki-Android10.apk
   ContextSenseAnki-Android11.apk
   ContextSenseAnki-Android-Project/
+drive/
+  server.mjs
+启动网盘同步.cmd
 README_CN.md
 README_EN.md
 ```

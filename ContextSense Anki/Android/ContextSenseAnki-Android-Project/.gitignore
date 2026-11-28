@@ -1,0 +1,8 @@
+/android-sdk/
+/assets-drive/
+/build-drive/
+/downloads/
+/signing/
+*.jks
+*.keystore
+*.idsig

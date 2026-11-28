@@ -7,11 +7,14 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Looper;
+import android.util.AtomicFile;
 import android.view.InputDevice;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
@@ -20,6 +23,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -27,6 +31,8 @@ import android.webkit.WebViewClient;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -34,6 +40,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4107;
@@ -44,6 +52,8 @@ public class MainActivity extends Activity {
     private static final int SPECIAL_KEY_SPACE = 1;
     private static final int SPECIAL_KEY_TAB = 2;
     private WebView webView;
+    private final ExecutorService syncExecutor = Executors.newSingleThreadExecutor();
+    private final Object learningStateLock = new Object();
     private ValueCallback<Uri[]> fileCallback;
     private String pendingFileContent;
     private String pendingFileName;
@@ -69,12 +79,17 @@ public class MainActivity extends Activity {
         );
 
         webView = new KeyboardAwareWebView(this);
+        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
+            // The original Android 10 WebView can abort in its GPU compositor.
+            webView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        }
         setContentView(webView);
         setWindowSoftInputPolicy(hasHardwareKeyboardConnected());
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setDefaultTextEncodingName("UTF-8");
@@ -82,9 +97,14 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
 
-        webView.clearCache(true);
         webView.addJavascriptInterface(new AndroidFileBridge(), "AndroidFileBridge");
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return request.isForMainFrame() && !("file".equals(request.getUrl().getScheme())
+                    && "/android_asset/index.html".equals(request.getUrl().getPath()));
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(
@@ -114,7 +134,9 @@ public class MainActivity extends Activity {
         if (savedInstanceState == null) {
             webView.loadUrl("file:///android_asset/index.html");
         } else {
-            webView.restoreState(savedInstanceState);
+            if (webView.restoreState(savedInstanceState) == null) {
+                webView.loadUrl("file:///android_asset/index.html");
+            }
         }
     }
 
@@ -536,6 +558,9 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        if (webView != null) {
+            webView.evaluateJavascript("window.flushLearningState && window.flushLearningState();", null);
+        }
         physicalSpaceDownTime = -1L;
         physicalTabDownTime = -1L;
         pendingDeadAccent = 0;
@@ -655,6 +680,55 @@ public class MainActivity extends Activity {
 
     public final class AndroidFileBridge {
         @JavascriptInterface
+        public void requestDrive(String id, String user, String password, String method, String validator, String body,
+                String target, String name) {
+            if (id == null || !id.matches("[0-9a-f]{32}") || syncExecutor.isShutdown()) return;
+            syncExecutor.execute(() -> {
+                SyncTransport.Reply reply = SyncTransport.requestDrive(user, password, method, validator, body, target, name);
+                callJavascript("window.onAnkiDriveResponse && window.onAnkiDriveResponse("
+                    + JSONObject.quote(id) + "," + reply.status + "," + JSONObject.quote(reply.etag)
+                    + "," + JSONObject.quote(reply.body) + ");");
+            });
+        }
+
+        @JavascriptInterface
+        public String loadLearningState() {
+            synchronized (learningStateLock) {
+                try {
+                    AtomicFile file = new AtomicFile(new File(getFilesDir(), "learning-state.json"));
+                    String text = new String(file.readFully(), StandardCharsets.UTF_8);
+                    JSONObject value = new JSONObject(text);
+                    if (value.optJSONArray("decks") == null || value.optJSONArray("cards") == null) return "";
+                    return text;
+                } catch (Exception error) {
+                    return "";
+                }
+            }
+        }
+
+        @JavascriptInterface
+        public boolean saveLearningState(String text) {
+            synchronized (learningStateLock) {
+                FileOutputStream stream = null;
+                AtomicFile file = new AtomicFile(new File(getFilesDir(), "learning-state.json"));
+                try {
+                    if (text == null) return false;
+                    byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+                    if (bytes.length > MAX_BACKUP_BYTES) return false;
+                    JSONObject value = new JSONObject(text);
+                    if (value.optJSONArray("decks") == null || value.optJSONArray("cards") == null) return false;
+                    stream = file.startWrite();
+                    stream.write(bytes);
+                    file.finishWrite(stream);
+                    return true;
+                } catch (Exception error) {
+                    if (stream != null) file.failWrite(stream);
+                    return false;
+                }
+            }
+        }
+
+        @JavascriptInterface
         public boolean hasHardwareKeyboard() {
             return hasHardwareKeyboardConnected();
         }
@@ -747,6 +821,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        syncExecutor.shutdownNow();
         if (fileCallback != null) fileCallback.onReceiveValue(null);
         pendingFileContent = null;
         pendingFileName = null;
